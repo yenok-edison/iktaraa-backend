@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - Iktaraa</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#f4f4f4; font-family:Arial,sans-serif; color:#333;">
+
+    <div style="max-width:600px; margin:30px auto; background:#ffffff; border-radius:10px; overflow:hidden;">
+
+        <div style="background:#25213b; padding:28px; text-align:center; color:#ffffff;">
+            <h1 style="margin:0; font-size:26px;">IKTARAA</h1>
+            <p style="margin:8px 0 0;">Your event experience starts here</p>
+        </div>
+
+        <div style="padding:30px;">
+
+            <h2 style="color:#218838;">Booking Confirmed!</h2>
+
+            <p>Hello {{ booking.user.first_name|default:booking.user.email }},</p>
+
+            <p>
+                Your booking has been successfully confirmed.
+                We're looking forward to welcoming you!
+            </p>
+
+            <div style="background:#f7f7fb; padding:20px; border-radius:8px; margin:20px 0;">
+
+                <h3 style="margin-top:0;">{{ booking.event.title }}</h3>
+
+                <p>
+                    <strong>Booking Reference:</strong>
+                    {{ booking.booking_reference }}
+                </p>
+
+                <p>
+                    <strong>Booking Type:</strong>
+                    {{ booking.get_booking_type_display }}
+                </p>
+
+                <p>
+                    <strong>Number of Tickets:</strong>
+                    {{ booking.quantity }}
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    ₹{{ booking.total_amount }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    Confirmed
+                </p>
+
+            </div>
+
+            <h3>Your Tickets</h3>
+
+            {% for ticket in tickets %}
+                <div style="border:1px solid #e5e5e5; padding:15px; margin-bottom:12px; border-radius:6px;">
+                    <p><strong>Attendee:</strong> {{ ticket.attendee_name }}</p>
+                    <p><strong>Ticket Number:</strong> {{ ticket.ticket_number }}</p>
+                    <p><strong>Email:</strong> {{ ticket.attendee_email }}</p>
+                </div>
+            {% empty %}
+                <p>Your tickets will be shared separately.</p>
+            {% endfor %}
+
+            <p style="margin-top:25px;">
+                Please keep your booking reference and ticket details safe.
+                Present your ticket when attending the event.
+            </p>
+
+            <p>
+                Thank you for choosing Iktaraa!
+            </p>
+
+            <p>
+                Regards,<br>
+                <strong>Iktaraa Team</strong>
+            </p>
+
+        </div>
+
+        <div style="background:#f4f4f4; padding:18px; text-align:center; font-size:12px; color:#777;">
+            © Iktaraa. All rights reserved.
+        </div>
+
+    </div>
+
+</body>
+</html>

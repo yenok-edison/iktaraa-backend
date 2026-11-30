@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>New Event Booking - Iktaraa</title>
+</head>
+
+<body style="margin:0; padding:20px; background:#f4f4f4; font-family:Arial,sans-serif; color:#333;">
+
+    <div style="max-width:600px; margin:auto; background:#fff; border-radius:10px; overflow:hidden;">
+
+        <div style="background:#25213b; color:#fff; padding:25px; text-align:center;">
+            <h1 style="margin:0;">IKTARAA</h1>
+            <p>Event Administration Notification</p>
+        </div>
+
+        <div style="padding:30px;">
+
+            <h2>New Booking Received</h2>
+
+            <p>A new booking has been created on Iktaraa Events.</p>
+
+            <div style="background:#f7f7fb; padding:20px; border-radius:8px;">
+
+                <h3>{{ booking.event.title }}</h3>
+
+                <p>
+                    <strong>Booking Reference:</strong>
+                    {{ booking.booking_reference }}
+                </p>
+
+                <p>
+                    <strong>Customer:</strong>
+                    {{ booking.user.get_full_name|default:booking.user.email }}
+                </p>
+
+                <p>
+                    <strong>Customer Email:</strong>
+                    {{ booking.user.email }}
+                </p>
+
+                <p>
+                    <strong>Booking Type:</strong>
+                    {{ booking.get_booking_type_display }}
+                </p>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    {{ booking.quantity }}
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    ₹{{ booking.total_amount }}
+                </p>
+
+                <p>
+                    <strong>Booking Status:</strong>
+                    {{ booking.get_status_display }}
+                </p>
+
+            </div>
+
+            <h3>Attendees</h3>
+
+            {% for ticket in tickets %}
+                <div style="border-bottom:1px solid #eee; padding:10px 0;">
+                    <p><strong>Name:</strong> {{ ticket.attendee_name }}</p>
+                    <p><strong>Email:</strong> {{ ticket.attendee_email }}</p>
+                    <p><strong>Ticket:</strong> {{ ticket.ticket_number }}</p>
+                </div>
+            {% empty %}
+                <p>Tickets have not yet been generated.</p>
+            {% endfor %}
+
+            <p style="margin-top:25px;">
+                Please review this booking in the Iktaraa administration panel.
+            </p>
+
+            <p>
+                Iktaraa Events System
+            </p>
+
+        </div>
+
+        <div style="background:#f4f4f4; padding:15px; text-align:center; font-size:12px; color:#777;">
+            Automated notification — please do not reply.
+        </div>
+
+    </div>
+
+</body>
+</html>
