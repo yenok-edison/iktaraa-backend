@@ -341,7 +341,54 @@ class EventPaymentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
         
-        
+
+
+class MyEventBookingHistorySerializer(serializers.ModelSerializer):
+    event_details = EventSerializer(
+        source="event",
+        read_only=True,
+    )
+
+    tickets = EventTicketSerializer(
+        many=True,
+        read_only=True,
+    )
+
+    payment = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EventBooking
+        fields = [
+            "id",
+            "booking_reference",
+            "event",
+            "event_details",
+            "booking_type",
+            "quantity",
+            "total_amount",
+            "status",
+            "expires_at",
+            "attendee_details",
+            "tickets",
+            "payment",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    def get_payment(self, obj):
+        try:
+            payment = obj.payment
+        except EventPayment.DoesNotExist:
+            return None
+
+        return {
+            "amount": str(payment.amount),
+            "status": payment.status,
+            "refund_status": payment.razorpay_refund_status,
+            "refund_processing_status": payment.refund_processing_status,
+        }
+
+     
 class EventAttendeeInputSerializer(serializers.Serializer):
     attendee_name = serializers.CharField(
         max_length=150,

@@ -48,6 +48,7 @@ from .serializers import (
     EventBookingCreateSerializer,
     EventCategorySerializer,
     EventLanguageSerializer,
+    MyEventBookingHistorySerializer,
 )
 
 from django.conf import settings
@@ -309,7 +310,7 @@ class HostEventListCreateView(generics.ListCreateAPIView):
         )
         
         
-class HostEventDetailUpdateView(generics.RetrieveUpdateAPIView):
+class HostEventDetailUpdateView(generics.RetrieveUpdateDestroyAPIView):
     """
     Approved hosts can retrieve and update their own events.
     """
@@ -327,6 +328,17 @@ class HostEventDetailUpdateView(generics.RetrieveUpdateAPIView):
             "host__user",
             "category",
         )
+        
+    def perform_destroy(self, instance):
+        if instance.bookings.exists():
+            raise ValidationError({
+                "detail": (
+                    "This event cannot be deleted because booking records "
+                    "already exist."
+                )
+            })
+
+        instance.delete()
         
         
 class HostEventDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -352,9 +364,10 @@ class HostEventDetailView(generics.RetrieveUpdateDestroyAPIView):
         
     def perform_destroy(self, instance):
         if instance.bookings.exists():
-            raise ValidationError(
-                {"detail": "This event has bookings and cannot be deleted."}
-            )
+            raise ValidationError({
+                "detail": "This event cannot be deleted because booking records already exist."
+            })
+
         instance.delete()
         
         
@@ -588,7 +601,38 @@ class EventBookingCreateView(APIView):
             status=status.HTTP_201_CREATED,
         )
         
-    
+
+
+class MyEventBookingHistoryView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        bookings = (
+            EventBooking.objects
+            .filter(user=request.user)
+            .select_related(
+                "event",
+                "event__host",
+                "event__host__user",
+                "event__category",
+                "payment",
+            )
+            .prefetch_related(
+                "event__languages",
+                "tickets",
+            )
+            .order_by("-created_at")
+        )
+
+        serializer = MyEventBookingHistorySerializer(
+            bookings,
+            many=True,
+            context={"request": request},
+        )
+
+        return Response(serializer.data)
+
 
 def initiate_booking_refund(payment_id, amount_paise, booking_reference):
 

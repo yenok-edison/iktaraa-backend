@@ -91,6 +91,7 @@ class Event(TimeStampedModel):
         DRAFT = "draft", "Draft"
         PENDING = "pending", "Pending Approval"
         PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
         CANCELLED = "cancelled", "Cancelled"
         COMPLETED = "completed", "Completed"
         CLOSED = "closed", "Closed"
@@ -510,8 +511,16 @@ class EventLifecycleNotification(TimeStampedModel):
 
     event = models.ForeignKey(
         Event,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="lifecycle_notifications",
+    )
+    
+    event_title = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
     )
 
     notification_type = models.CharField(
@@ -549,8 +558,10 @@ class EventLifecycleNotification(TimeStampedModel):
         ]
 
     def __str__(self):
+        title = self.event.title if self.event else self.event_title
+
         return (
-            f"{self.event.title} - "
+            f"{title} - "
             f"{self.notification_type} - "
             f"{self.recipient_email}"
         )

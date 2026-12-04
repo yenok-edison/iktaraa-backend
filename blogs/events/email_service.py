@@ -527,11 +527,18 @@ def send_event_lifecycle_notification(
     if not recipient_email:
         return False
 
-    notification, _ = EventLifecycleNotification.objects.get_or_create(
+    notification, created = EventLifecycleNotification.objects.get_or_create(
         event=event,
         notification_type=notification_type,
         recipient_email=recipient_email,
+        defaults={
+            "event_title": event.title,
+        },
     )
+
+    if not created and not notification.event_title:
+        notification.event_title = event.title
+        notification.save(update_fields=["event_title"])
 
     with transaction.atomic():
         notification = (

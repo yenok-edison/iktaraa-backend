@@ -14,6 +14,7 @@ from .views import (
     RazorpayWebhookView,
     AdminRefundReconciliationView,
     HostEventDetailUpdateView,
+    MyEventBookingHistoryView,
 )
 
 urlpatterns = [
@@ -26,6 +27,11 @@ urlpatterns = [
         "categories/",
         EventCategoryListView.as_view(),
         name="event-category-list",
+    ),
+    path(
+        "bookings/my/",
+        MyEventBookingHistoryView.as_view(),
+        name="my-event-bookings",
     ),
 
     path(
