@@ -25,13 +25,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-9)8s462k83@pi+b0c0h$v&9yhwbr1(9x2@=ncz0oh0b9u&*!n("
+# SECRET_KEY = "django-insecure-9)8s462k83@pi+b0c0h$v&9yhwbr1(9x2@=ncz0oh0b9u&*!n("
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Application definition
 
@@ -163,7 +170,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 import os
 
@@ -179,6 +187,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000", "https://iktaraa-blog.vercel.app", "https://iktaraa.netlify.app", "https://containable-malia-nonmagnetical.ngrok-free.dev", "http://192.168.0.146:3000"
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://iktaraa.netlify.app",
+    "https://reporters-guidance-soup-classics.trycloudflare.com",
+    "https://ip-172-31-7-33.tail3c2c6f.ts.net",
 ]
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

@@ -176,6 +176,12 @@ class Event(TimeStampedModel):
         blank=True,
         null=True,
     )
+    
+    listing_image = models.ImageField(
+        upload_to="events/listings/%Y/%m/",
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         ordering = ["start_datetime"]

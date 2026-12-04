@@ -190,7 +190,8 @@ class EventListView(generics.ListAPIView):
         now = timezone.now()
 
         queryset = Event.objects.filter(
-            status=Event.EventStatus.PUBLISHED
+            status=Event.EventStatus.PUBLISHED,
+            end_datetime__gte=now,
         )
 
         # Optional language filter.

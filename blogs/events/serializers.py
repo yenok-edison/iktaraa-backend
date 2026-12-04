@@ -151,6 +151,7 @@ class EventSerializer(serializers.ModelSerializer):
             "booking_full",
             "status",
             "cover_image",
+            "listing_image",
             "host_name",
             "created_at",
         ]
